@@ -17,7 +17,7 @@ In fraud detection, a "False Negative" (missing a fraud) is much more costly tha
 
 ## 🛠️ Tech Stack
 
-* **Core:** Python 3.11, Pandas, NumPy
+* **Core:** Python 3.9, Pandas, NumPy
 * **ML Engine:** XGBoost (Champion), Logistic Regression (Baseline)
 * **Imbalance Handling:** SMOTE (Applied strictly to training data to prevent leakage)
 * **Explainability:** SHAP (Shapley Additive exPlanations)
