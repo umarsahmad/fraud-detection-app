@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fraud Detection System</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .container { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        #result { margin-top: 20px; padding: 15px; display: none; border-radius: 5px; }
+        .fraud { background-color: #ffebee; border: 1px solid #ef9a9a; color: #c62828; }
+        .legit { background-color: #e8f5e9; border: 1px solid #a5d6a7; color: #2e7d32; }
+        .factors { margin-top: 10px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>Fraud Detection Interface</h1>
+    <div class="container">
+        <h3>Simulate Transaction</h3>
+        <div class="form-group">
+            <label>Type</label>
+            <select id="type">
+                <option value="TRANSFER">TRANSFER</option>
+                <option value="CASH_OUT">CASH_OUT</option>
+                <option value="PAYMENT">PAYMENT</option>
+            </select>
+        </div>
+        <div class="form-group"><label>Amount ($)</label><input type="number" id="amount" value="100000"></div>
+        <div class="form-group"><label>Old Balance Org ($)</label><input type="number" id="oldbalanceOrg" value="100000"></div>
+        <div class="form-group"><label>New Balance Orig ($)</label><input type="number" id="newbalanceOrig" value="0"></div>
+        <div class="form-group"><label>Old Balance Dest ($)</label><input type="number" id="oldbalanceDest" value="0"></div>
+        <div class="form-group"><label>New Balance Dest ($)</label><input type="number" id="newbalanceDest" value="0"></div>
+        
+        <input type="hidden" id="step" value="1">
+        <input type="hidden" id="nameOrig" value="C12345">
+        <input type="hidden" id="nameDest" value="M12345">
+
+        <button onclick="predict()">Check for Fraud</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function predict() {
+            const data = {
+                step: 1,
+                type: document.getElementById('type').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                nameOrig: "C12345",
+                oldbalanceOrg: parseFloat(document.getElementById('oldbalanceOrg').value),
+                newbalanceOrig: parseFloat(document.getElementById('newbalanceOrig').value),
+                nameDest: "M12345",
+                oldbalanceDest: parseFloat(document.getElementById('oldbalanceDest').value),
+                newbalanceDest: parseFloat(document.getElementById('newbalanceDest').value)
+            };
+
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = result.prediction === 'FRAUD' ? 'fraud' : 'legit';
+            
+            let html = `<h2>Result: ${result.prediction}</h2>`;
+            html += `<p>Probability: ${(result.probability * 100).toFixed(2)}%</p>`;
+            
+            if (result.risk_factors) {
+                html += `<div class="factors"><strong>Top Logic (SHAP):</strong><ul>`;
+                result.risk_factors.forEach(f => {
+                    html += `<li>${f.feature}: ${f.direction} (Impact: ${f.impact})</li>`;
+                });
+                html += `</ul></div>`;
+            }
+            resultDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
