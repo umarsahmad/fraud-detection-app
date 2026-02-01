@@ -2,7 +2,6 @@
 
 A machine learning-powered API that detects fraudulent financial transactions in real-time. This system uses **XGBoost** for high-performance classification and **SHAP** values to provide explainable AI insights for compliance teams.
 
-**[Live Demo Link Here]** *(Add your Render URL here once deployed)*
 
 ---
 
